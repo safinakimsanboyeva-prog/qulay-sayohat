@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qidiruv natijalari | Qulay Sayohat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Qulay<span>Sayohat</span></a>
+        <a href="/" class="nav-button">Bosh sahifaga qaytish</a>
+    </header>
+
+    <main class="destinations">
+        <h2>"{{ city }}" bo‘yicha qidiruv natijalari</h2>
+
+        {% if results %}
+            <div class="destination-grid">
+                {% for destination in results %}
+                    <article class="destination-card">
+                        <div class="card-info">
+                            <h3>{{ destination.name }}</h3>
+                            <p>{{ destination.description }}</p>
+                            <span>{{ destination.country }}</span>
+
+                            {% if session.get("user_id") %}
+                                {% if destination.id in favorite_ids %}
+                                    <p class="favorite-status">❤️ Sevimlilarda</p>
+                                    <form method="POST"
+                                          action="{{ url_for('remove_favorite', destination_id=destination.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit">Sevimlilardan olib tashlash</button>
+                                    </form>
+                                {% else %}
+                                    <form method="POST"
+                                          action="{{ url_for('add_favorite', destination_id=destination.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit">❤️ Sevimlilarga qo‘shish</button>
+                                    </form>
+                                {% endif %}
+                            {% else %}
+                                <a href="{{ url_for('login') }}">Kirish — sevimlilarga qo‘shish</a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Afsuski, bu shahar bo‘yicha yo‘nalish topilmadi.</p>
+        {% endif %}
+    </main>
+
+</body>
+</html>

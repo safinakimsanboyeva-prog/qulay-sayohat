@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qulay Sayohat | Sayohatingiz biz bilan oson</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Qulay<span>Sayohat</span></a>
+
+        <nav>
+            <a href="/">Bosh sahifa</a>
+            <a href="#destinations">Yo‘nalishlar</a>
+            <a href="{{ url_for('hotels') }}">Mehmonxonalar</a>
+            <a href="#about">Biz haqimizda</a>
+            <a href="#contact">Aloqa</a>
+        </nav>
+
+        {% if session.get("user_id") %}
+            <div class="user-menu">
+                <span>Salom, {{ session.get("user_name") }}!</span>
+                <a href="{{ url_for('trips') }}">Sayohat rejalarim</a>
+                <a href="{{ url_for('favorites') }}">❤️ Sevimlilarim</a>
+                {% if session.get("is_admin") == 1 %}
+                    <a href="{{ url_for('admin') }}">Admin panel</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="nav-button">Chiqish</a>
+            </div>
+        {% else %}
+            <div class="user-menu">
+                <a href="{{ url_for('login') }}">Kirish</a>
+                <a href="{{ url_for('register') }}" class="nav-button">Ro‘yxatdan o‘tish</a>
+            </div>
+        {% endif %}
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-label">SAYOHATINGIZNING YANGI MANZILI</span>
+
+                <h1>Orzudagi sayohat<br>
+                    <span>endi yanada qulay!</span>
+                </h1>
+
+                <p>
+                    Biz bilan dunyoni kashf eting. Eng yaxshi yo‘nalishlar,
+                    mehmonxonalar va sayohat rejalari — barchasi bir joyda.
+                </p>
+
+                <a href="#search" class="hero-button">Sayohatni rejalashtirish</a>
+            </div>
+        </section>
+
+        <section class="search-section" id="search">
+            <h2>Keyingi manzilingiz qayer?</h2>
+            <p>O‘zingizga mos sayohatni toping.</p>
+
+            <form class="search-form" action="/search" method="GET">
+                <input type="text" name="city" placeholder="Qaysi shaharga bormoqchisiz?" required>
+                <input type="date" name="date">
+                <button type="submit">Qidirish</button>
+            </form>
+        </section>
+
+        <section class="destinations" id="destinations">
+            <h2>Ommabop yo‘nalishlar</h2>
+            <p>Yangi taassurotlar sari ilk qadamni qo‘ying.</p>
+
+            <div class="destination-grid">
+                {% for destination in destinations %}
+                <article class="destination-card">
+                    <div class="card-info">
+                        <h3>{{ destination.name }}</h3>
+                        <p>{{ destination.description }}</p>
+                        <span>{{ destination.country }}</span>
+
+                        {% if session.get("user_id") %}
+                            {% if destination.id in favorite_ids %}
+                                <p class="favorite-status">❤️ Sevimlilarda</p>
+                            {% else %}
+                                <form method="POST"
+                                      action="{{ url_for('add_favorite', destination_id=destination.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit">❤️ Sevimlilarga qo‘shish</button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <a href="{{ url_for('login') }}">Kirish — sevimlilarga qo‘shish</a>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="hotels" id="hotels">
+            <h2>Tavsiya etilgan mehmonxonalar</h2>
+            <p>Sayohatingiz davomida qulay dam oling.</p>
+
+            <div class="hotel-grid">
+                {% for hotel in hotels %}
+                <article class="hotel-card">
+                    <div class="hotel-info">
+                        <h3>{{ hotel.name }}</h3>
+                        <p>{{ hotel.description }}</p>
+                        <span>{{ hotel.destination_name }}</span>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="about" id="about">
+            <h2>Bizning Qulay Sayohat</h2>
+            <p>
+                Sayohatni rejalashtirishni osonlashtiramiz.
+                Siz uchun qulay, ishonchli va unutilmas safarlar!
+            </p>
+        </section>
+    </main>
+
+    <footer id="contact">
+        <p>© 2026 Qulay Sayohat. Barcha huquqlar himoyalangan.</p>
+    </footer>
+
+</body>
+</html>

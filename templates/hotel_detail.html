@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ hotel.name }} | Qulay Sayohat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Qulay<span>Sayohat</span></a>
+        <a href="{{ url_for('hotels') }}" class="nav-button">Orqaga</a>
+    </header>
+
+    <main class="search-section">
+        <div class="hotel-detail">
+            <h2>{{ hotel.name }}</h2>
+
+            {% if hotel.id == 1 %}
+                <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200"
+                     alt="Grand Hotel">
+            {% elif hotel.id == 2 %}
+                <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200"
+                     alt="Comfort Resort">
+            {% else %}
+                <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1200"
+                     alt="{{ hotel.name }}">
+            {% endif %}
+
+            <h3>Joylashuv</h3>
+            <p>{{ hotel.destination_name or "Noma’lum" }}</p>
+
+            <h3>Mehmonxona haqida</h3>
+            <p>{{ hotel.description }}</p>
+
+            <a href="{{ url_for('trips') }}" class="hero-button">
+                Sayohat rejasiga o‘tish
+            </a>
+        </div>
+    </main>
+
+</body>
+</html>

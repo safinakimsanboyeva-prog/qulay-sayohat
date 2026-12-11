@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sayohatni tahrirlash | Qulay Sayohat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Qulay<span>Sayohat</span></a>
+        <a href="{{ url_for('trips') }}" class="nav-button">Orqaga</a>
+    </header>
+
+    <main class="search-section">
+        <h2>Sayohat rejasini tahrirlash</h2>
+        <p>Kerakli ma’lumotlarni o‘zgartiring.</p>
+
+        <form class="search-form" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="destination"
+                   value="{{ trip.destination }}" required>
+
+            <label for="start_date">Safar boshlanish sanasi</label>
+            <input type="date" id="start_date" name="start_date"
+                   value="{{ trip.start_date }}" required>
+
+            <label for="end_date">Qaytish sanasi</label>
+            <input type="date" id="end_date" name="end_date"
+                   value="{{ trip.end_date }}" required>
+
+            <label for="hotel_id">Mehmonxonani tanlang</label>
+            <select id="hotel_id" name="hotel_id">
+                <option value="">Mehmonxona tanlanmagan</option>
+                {% for hotel in hotels %}
+                    <option value="{{ hotel.id }}"
+                        {% if trip.hotel_id == hotel.id %}selected{% endif %}>
+                        {{ hotel.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <textarea name="notes"
+                      placeholder="Qo‘shimcha izohlar">{{ trip.notes or '' }}</textarea>
+
+            <button type="submit">O‘zgarishlarni saqlash</button>
+        </form>
+    </main>
+
+</body>
+</html>

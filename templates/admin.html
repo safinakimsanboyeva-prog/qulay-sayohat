@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin panel | Qulay Sayohat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .admin-container { max-width: 1150px; margin: 40px auto; padding: 20px; }
+        .admin-section { background: white; padding: 24px; margin: 25px 0; border-radius: 14px; box-shadow: 0 3px 15px #00000012; }
+        .admin-form { display: grid; gap: 12px; margin: 18px 0; }
+        .admin-form input, .admin-form select, .admin-form textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+        .admin-form button, .delete-btn { background: #0b7a75; color: white; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+        .delete-btn { background: #c0392b; }
+        .admin-item { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 14px 0; border-bottom: 1px solid #eee; }
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table th, .admin-table td { text-align: left; padding: 12px; border-bottom: 1px solid #eee; }
+        .admin-table th { background: #f3f7f6; }
+        .admin-table-wrap { overflow-x: auto; }
+        .admin-message { background: #e8f5f3; padding: 12px; border-radius: 8px; margin: 12px 0; }
+        @media(max-width:600px) { .admin-item { align-items: flex-start; flex-direction: column; } }
+    </style>
+</head>
+<body>
+<div class="admin-container">
+    <h1>Qulay Sayohat — Admin panel</h1>
+    <p>Boshqaruv markazi</p>
+    <p><a href="{{ url_for('index') }}">← Bosh sahifaga qaytish</a></p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="admin-message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="admin-section">
+        <h2>Yo‘nalishlar ({{ destinations|length }})</h2>
+        <form class="admin-form" method="POST" action="{{ url_for('admin_add_destination') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input name="name" placeholder="Shahar yoki yo‘nalish nomi" required>
+            <textarea name="description" placeholder="Tavsif" required></textarea>
+            <input name="country" placeholder="Davlat" required>
+            <button type="submit">+ Yo‘nalish qo‘shish</button>
+        </form>
+
+        {% for destination in destinations %}
+        <div class="admin-item">
+            <div>
+                <strong>{{ destination.name }}</strong>
+                <p>{{ destination.country }} — {{ destination.description }}</p>
+            </div>
+            <form method="POST" action="{{ url_for('admin_delete_destination', destination_id=destination.id) }}" onsubmit="return confirm('Yo‘nalishni o‘chirishni xohlaysizmi?')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="delete-btn" type="submit">O‘chirish</button>
+            </form>
+        </div>
+        {% else %}
+        <p>Hozircha yo‘nalishlar yo‘q.</p>
+        {% endfor %}
+    </section>
+
+    <section class="admin-section">
+        <h2>Mehmonxonalar ({{ hotels|length }})</h2>
+        <form class="admin-form" method="POST" action="{{ url_for('admin_add_hotel') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input name="name" placeholder="Mehmonxona nomi" required>
+            <textarea name="description" placeholder="Tavsif" required></textarea>
+            <select name="destination_id" required>
+                <option value="">Yo‘nalishni tanlang</option>
+                {% for destination in destinations %}
+                <option value="{{ destination.id }}">{{ destination.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">+ Mehmonxona qo‘shish</button>
+        </form>
+
+        {% for hotel in hotels %}
+        <div class="admin-item">
+            <div>
+                <strong>{{ hotel.name }}</strong>
+                <p>{{ hotel.description }}</p>
+            </div>
+            <form method="POST" action="{{ url_for('admin_delete_hotel', hotel_id=hotel.id) }}" onsubmit="return confirm('Mehmonxonani o‘chirishni xohlaysizmi?')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="delete-btn" type="submit">O‘chirish</button>
+            </form>
+        </div>
+        {% else %}
+        <p>Hozircha mehmonxonalar yo‘q.</p>
+        {% endfor %}
+    </section>
+
+    <section class="admin-section">
+        <h2>Foydalanuvchilar ({{ users|length }})</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>ID</th><th>Ism</th><th>Email</th><th>Admin</th></tr></thead>
+                <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ "Ha" if user.is_admin else "Yo‘q" }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="admin-section">
+        <h2>Sayohatlar ({{ trips|length }})</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>ID</th><th>Foydalanuvchi ID</th><th>Yo‘nalish</th></tr></thead>
+                <tbody>
+                {% for trip in trips %}
+                <tr>
+                    <td>{{ trip.id }}</td>
+                    <td>{{ trip.user_id }}</td>
+                    <td>{{ trip.destination }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+</body>
+</html>

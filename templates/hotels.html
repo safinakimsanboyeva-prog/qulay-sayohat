@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mehmonxonalar | Qulay Sayohat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Qulay<span>Sayohat</span></a>
+        <a href="/" class="nav-button">Bosh sahifa</a>
+    </header>
+
+    <main class="search-section">
+        <h2>Mehmonxonalar</h2>
+        <p>Sayohatingiz uchun qulay mehmonxonani tanlang.</p>
+
+        <div class="hotel-list">
+            {% for hotel in hotels %}
+                <div class="hotel-card">
+                    {% if hotel.id == 1 %}
+                        <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800"
+                             alt="Grand Hotel">
+                    {% elif hotel.id == 2 %}
+                        <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800"
+                             alt="Comfort Resort">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800"
+                             alt="{{ hotel.name }}">
+                    {% endif %}
+
+                    <h3>{{ hotel.name }}</h3>
+                    <p>{{ hotel.description }}</p>
+                    <p><strong>Shahar:</strong> {{ hotel.destination_name or "Noma’lum" }}</p>
+                    <a href="{{ url_for('hotel_detail', hotel_id=hotel.id) }}"
+                       class="hero-button">Batafsil</a>
+                </div>
+            {% else %}
+                <p>Hozircha mehmonxonalar mavjud emas.</p>
+            {% endfor %}
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sayohat rejalarim | Qulay Sayohat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Qulay<span>Sayohat</span></a>
+        <a href="/" class="nav-button">Bosh sahifa</a>
+    </header>
+
+    <main class="search-section">
+        <h2>Sayohat rejamni yaratish</h2>
+        <p>Kelgusi sayohatingizni shu yerda rejalashtiring.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form class="search-form" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="destination"
+                   placeholder="Qaysi shaharga borasiz?" required>
+
+            <label for="start_date">Safar boshlanish sanasi</label>
+            <input type="date" id="start_date" name="start_date" required>
+
+            <label for="end_date">Qaytish sanasi</label>
+            <input type="date" id="end_date" name="end_date" required>
+
+            <label for="hotel_id">Mehmonxona tanlang</label>
+            <select id="hotel_id" name="hotel_id">
+                <option value="">Mehmonxona tanlanmagan</option>
+                {% for hotel in hotels %}
+                    <option value="{{ hotel.id }}">
+                        {{ hotel.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <textarea name="notes" placeholder="Qo‘shimcha izohlar"></textarea>
+
+            <button type="submit">Rejani saqlash</button>
+        </form>
+
+        <h2>Saqlangan rejalarim</h2>
+
+        {% if trips %}
+            {% for trip in trips %}
+                <article class="destination-card">
+                    <div class="card-info">
+                        <h3>{{ trip.destination }}</h3>
+                        <p>{{ trip.start_date }} — {{ trip.end_date }}</p>
+                        <p>{{ trip.notes }}</p>
+                        <p>Mehmonxona:
+                            {{ trip.hotel_name or "Tanlanmagan" }}
+                        </p>
+
+                        <a href="{{ url_for('edit_trip', trip_id=trip.id) }}"
+                           class="nav-button">Tahrirlash</a>
+
+                        <form method="POST"
+                              action="{{ url_for('delete_trip', trip_id=trip.id) }}"
+                              onsubmit="return confirm('Bu sayohat rejasini o‘chirmoqchimisiz?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">O‘chirish</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        {% else %}
+            <p>Hozircha saqlangan sayohat rejalaringiz yo‘q.</p>
+        {% endif %}
+    </main>
+
+</body>
+</html>

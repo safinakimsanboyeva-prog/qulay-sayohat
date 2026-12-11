@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tizimga kirish | Qulay Sayohat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Qulay<span>Sayohat</span></a>
+        <a href="/" class="nav-button">Bosh sahifa</a>
+    </header>
+
+    <main class="search-section">
+        <h2>Akkauntingizga kiring</h2>
+        <p>Sayohat rejalaringiz sizni kutmoqda.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form class="search-form" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="email" name="email" placeholder="Email manzilingiz" required>
+            <input type="password" name="password" placeholder="Parolingiz" required>
+            <button type="submit">Kirish</button>
+        </form>
+
+        <p>Akkauntingiz yo‘qmi? <a href="{{ url_for('register') }}">Ro‘yxatdan o‘tish</a></p>
+    </main>
+
+</body>
+</html>

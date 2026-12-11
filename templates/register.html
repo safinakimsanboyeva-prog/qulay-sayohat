@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ro‘yxatdan o‘tish | Qulay Sayohat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">Qulay<span>Sayohat</span></a>
+        <a href="/" class="nav-button">Bosh sahifa</a>
+    </header>
+
+    <main class="search-section">
+        <h2>Ro‘yxatdan o‘tish</h2>
+        <p>Qulay Sayohat bilan sayohatingizni rejalashtiring.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form class="search-form" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="name" placeholder="Ismingiz" required>
+            <input type="email" name="email" placeholder="Email manzilingiz" required>
+            <input type="password" name="password" placeholder="Parol" minlength="8" required>
+            <button type="submit">Ro‘yxatdan o‘tish</button>
+        </form>
+
+        <p>Akkauntingiz bormi? <a href="{{ url_for('login') }}">Kirish</a></p>
+    </main>
+
+</body>
+</html>
