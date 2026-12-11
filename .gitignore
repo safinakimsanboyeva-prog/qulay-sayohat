@@ -7,3 +7,5 @@ app_backup.py
 static_backup/
 templates_backup/
 travel_backup.db
+
+travel.db
